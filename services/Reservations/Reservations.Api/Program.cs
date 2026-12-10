@@ -7,10 +7,12 @@ using Reservations.Application.Accounts;
 using Reservations.Application.Availability;
 using Reservations.Application.Bookings;
 using Reservations.Application.Configuration;
+using Reservations.Application.Staff;
 using Reservations.Application.Stays;
 using Reservations.Infrastructure.Accounts;
 using Reservations.Infrastructure.Availability;
 using Reservations.Infrastructure.Bookings;
+using Reservations.Infrastructure.Staff;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
@@ -43,6 +45,8 @@ builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddScoped<SignInService>();
 builder.Services.AddSingleton<IBookingStore, PostgresBookingStore>();
 builder.Services.AddScoped<BookingService>();
+builder.Services.AddSingleton<IStaffOperations, PostgresStaffOperations>();
+builder.Services.AddScoped<StaffService>();
 
 var app = builder.Build();
 app.UseExceptionHandler();
