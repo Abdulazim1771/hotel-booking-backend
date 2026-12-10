@@ -4,10 +4,8 @@ using Reservations.Domain.Availability;
 
 namespace Reservations.Infrastructure.Availability;
 
-public sealed class PostgresAvailabilityInventory(string connectionString) : IAvailabilityInventory, IDisposable
+public sealed class PostgresAvailabilityInventory(NpgsqlDataSource dataSource) : IAvailabilityInventory
 {
-    private readonly NpgsqlDataSource dataSource = NpgsqlDataSource.Create(connectionString);
-
     public async Task<IReadOnlyList<RoomAvailability>> FindAsync(
         StayDates stay, int guests, CancellationToken cancellationToken)
     {
@@ -37,6 +35,4 @@ public sealed class PostgresAvailabilityInventory(string connectionString) : IAv
 
         return rooms;
     }
-
-    public void Dispose() => dataSource.Dispose();
 }

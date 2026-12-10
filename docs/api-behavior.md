@@ -22,8 +22,6 @@ The response contains `checkIn`, `checkOut`, `guests`, `nights`, `currency`, and
 
 ## Sessions
 
-These routes return `501 Not Implemented` until their use case is added. The contract below is agreed with the frontend.
-
 Sign-in uses an email and password and issues a session cookie. The cookie is `HttpOnly`, `Secure` outside Development, and `SameSite=Strict`, and expires after 8 hours without use. The API enables no CORS policy, so it serves the React app from the same origin (the Vite dev server proxies `/api`). Together these prevent cross-site requests from carrying the session, so writes need no separate CSRF token. Unauthenticated API calls get `401` rather than a redirect.
 
 | Method | Route | Behavior |
@@ -35,8 +33,6 @@ Sign-in uses an email and password and issues a session cookie. The cookie is `H
 A session is `{ "name": "Alex Guest", "email": "guest@example.com", "role": "guest" }`. `role` is `guest` or `staff`. Guest registration is not offered yet; accounts are created in the database.
 
 ## Guest bookings
-
-These routes return `501 Not Implemented` until their use case is added. The contract below is agreed with the frontend.
 
 Booking routes require the `guest` role. A guest sees and changes only their own bookings; another guest's reference returns `404`. A booking is:
 
