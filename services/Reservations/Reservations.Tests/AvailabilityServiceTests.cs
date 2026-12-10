@@ -1,5 +1,7 @@
 using Reservations.Application.Availability;
+using Reservations.Application.Common;
 using Reservations.Application.Configuration;
+using Reservations.Application.Stays;
 using Reservations.Domain.Availability;
 
 namespace Reservations.Tests;
@@ -31,19 +33,21 @@ public sealed class AvailabilityServiceTests
     [InlineData(2, 6, 2, "checkOut")]
     public async Task InvalidSearchDoesNotQueryInventory(int checkIn, int checkOut, int guests, string field)
     {
-        var error = await Assert.ThrowsAsync<InvalidAvailabilitySearchException>(() =>
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
             CreateService().SearchAsync(Day(checkIn), Day(checkOut), guests, CancellationToken.None));
 
         Assert.Equal(field, error.Field);
         Assert.Null(inventory.Stay);
     }
 
-    private AvailabilityService CreateService() => new(inventory, new HotelClock(), new HotelOptions
+    private static readonly HotelOptions Hotel = new()
     {
         TimeZoneId = "Asia/Tashkent",
         Currency = "USD",
         BookingWindowDays = 3
-    });
+    };
+
+    private AvailabilityService CreateService() => new(inventory, new StayRules(new HotelClock(), Hotel), Hotel);
 
     private static DateOnly Day(int day) => new(2030, 1, day);
 

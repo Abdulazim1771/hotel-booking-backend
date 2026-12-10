@@ -34,8 +34,6 @@ A session is `{ "name": "Alex Guest", "email": "guest@example.com", "role": "gue
 
 ## Guest bookings
 
-These routes return `501 Not Implemented` until their use case is added. The contract below is agreed with the frontend.
-
 Booking routes require the `guest` role. A guest sees and changes only their own bookings; another guest's reference returns `404`. A booking is:
 
 ```json
