@@ -1,8 +1,12 @@
 using Microsoft.Extensions.Options;
+using Npgsql;
+using Reservations.Api.Auth;
 using Reservations.Api.Configuration;
 using Reservations.Api.Errors;
+using Reservations.Application.Accounts;
 using Reservations.Application.Availability;
 using Reservations.Application.Configuration;
+using Reservations.Infrastructure.Accounts;
 using Reservations.Infrastructure.Availability;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +15,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<AvailabilityExceptionHandler>();
+builder.Services.AddSessionAuthentication(builder.Environment);
 
 builder.Services.AddOptions<HotelOptions>()
     .BindConfiguration(HotelOptions.SectionName)
@@ -25,15 +30,23 @@ builder.Services.AddOptions<ReservationsDatabaseOptions>()
 
 builder.Services.AddSingleton(services => services.GetRequiredService<IOptions<HotelOptions>>().Value);
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<IAvailabilityInventory>(services => new PostgresAvailabilityInventory(
+builder.Services.AddSingleton(services => NpgsqlDataSource.Create(
     services.GetRequiredService<IOptions<ReservationsDatabaseOptions>>().Value.Reservations));
+builder.Services.AddSingleton<IAvailabilityInventory, PostgresAvailabilityInventory>();
 builder.Services.AddScoped<AvailabilityService>();
+builder.Services.AddSingleton<IUserAccounts, PostgresUserAccounts>();
+builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+builder.Services.AddScoped<SignInService>();
 
 var app = builder.Build();
 app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapHealthChecks("/health/live");
 app.MapControllers();
 app.Run();
+
+public partial class Program;
