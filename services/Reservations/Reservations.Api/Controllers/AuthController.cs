@@ -5,6 +5,12 @@ namespace Reservations.Api.Controllers;
 [Route("api/auth")]
 public sealed class AuthController : PlannedController
 {
-    [HttpGet("sign-in")]
-    public IActionResult SignIn() => Pending();
+    [HttpGet("session")]
+    public IActionResult GetSession() => Pending();
+
+    [HttpPost("sign-in")]
+    public IActionResult StartSession() => Pending();
+
+    [HttpPost("sign-out")]
+    public IActionResult EndSession() => Pending();
 }
