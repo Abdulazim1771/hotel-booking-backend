@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using Npgsql;
@@ -16,10 +17,9 @@ using Reservations.Infrastructure.Bookings;
 using Reservations.Infrastructure.Staff;
 
 var builder = WebApplication.CreateBuilder(args);
-// Numbers travel as JSON numbers only, so the OpenAPI types for the React app are plain numbers.
-builder.Services.AddControllers()
-    .AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
-builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+// Numbers travel as JSON numbers only and enums by name, so the OpenAPI types for the React app stay exact.
+builder.Services.AddControllers().AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
+builder.Services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
@@ -62,5 +62,11 @@ app.UseAuthorization();
 app.MapHealthChecks("/health/live");
 app.MapControllers();
 app.Run();
+
+static void ConfigureJson(JsonSerializerOptions options)
+{
+    options.NumberHandling = JsonNumberHandling.Strict;
+    options.Converters.Add(new JsonStringEnumConverter());
+}
 
 public partial class Program;

@@ -17,7 +17,7 @@ public sealed class PostgresStaffOperations(NpgsqlDataSource dataSource) : IStaf
             ORDER BY u.name, b.reference
             """);
         command.Parameters.Add(new NpgsqlParameter<DateOnly> { TypedValue = date });
-        command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = BookingStatus.Confirmed });
+        command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = nameof(BookingStatus.Confirmed) });
 
         var arrivals = new List<Arrival>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
