@@ -5,16 +5,19 @@ using Reservations.Api.Configuration;
 using Reservations.Api.Errors;
 using Reservations.Application.Accounts;
 using Reservations.Application.Availability;
+using Reservations.Application.Bookings;
 using Reservations.Application.Configuration;
+using Reservations.Application.Stays;
 using Reservations.Infrastructure.Accounts;
 using Reservations.Infrastructure.Availability;
+using Reservations.Infrastructure.Bookings;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<AvailabilityExceptionHandler>();
+builder.Services.AddExceptionHandler<ApplicationExceptionHandler>();
 builder.Services.AddSessionAuthentication(builder.Environment);
 
 builder.Services.AddOptions<HotelOptions>()
@@ -32,11 +35,14 @@ builder.Services.AddSingleton(services => services.GetRequiredService<IOptions<H
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(services => NpgsqlDataSource.Create(
     services.GetRequiredService<IOptions<ReservationsDatabaseOptions>>().Value.Reservations));
+builder.Services.AddSingleton<StayRules>();
 builder.Services.AddSingleton<IAvailabilityInventory, PostgresAvailabilityInventory>();
 builder.Services.AddScoped<AvailabilityService>();
 builder.Services.AddSingleton<IUserAccounts, PostgresUserAccounts>();
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddScoped<SignInService>();
+builder.Services.AddSingleton<IBookingStore, PostgresBookingStore>();
+builder.Services.AddScoped<BookingService>();
 
 var app = builder.Build();
 app.UseExceptionHandler();

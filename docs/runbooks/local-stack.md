@@ -18,6 +18,8 @@ The local database seeds these accounts. Their passwords are public sample value
 | `sam@example.com` | `guest-password` | guest |
 | `staff@example.com` | `staff-password` | staff |
 
+`sam@example.com` has two bookings arriving in 7 days and `guest@example.com` has one arriving in 14 days, so My Bookings and staff arrivals have data.
+
 ## Apply new schema scripts
 
 PostgreSQL runs the scripts in `Reservations.Infrastructure/Database` only when it creates the data volume. To keep an existing volume, apply each newer script in file order, for example `docker compose exec postgres psql -U reservations -d reservations -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/003-accounts.sql`. To start over instead, run `docker compose down -v`, which deletes all local data.
