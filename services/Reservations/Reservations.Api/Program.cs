@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using Reservations.Api.Auth;
@@ -15,7 +16,10 @@ using Reservations.Infrastructure.Bookings;
 using Reservations.Infrastructure.Staff;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddControllers();
+// Numbers travel as JSON numbers only, so the OpenAPI types for the React app are plain numbers.
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();

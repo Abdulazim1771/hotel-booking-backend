@@ -7,12 +7,10 @@ public sealed record Booking(
     DateOnly CheckIn,
     DateOnly CheckOut,
     int Guests,
+    int Nights,
     decimal Total,
     string Currency,
-    string Status)
-{
-    public int Nights => CheckOut.DayNumber - CheckIn.DayNumber;
-}
+    string Status);
 
 public sealed record ConfirmBooking(
     Guid UserId,
