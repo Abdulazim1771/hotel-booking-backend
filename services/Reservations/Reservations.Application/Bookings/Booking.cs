@@ -1,3 +1,5 @@
+using Reservations.Domain.Bookings;
+
 namespace Reservations.Application.Bookings;
 
 public sealed record Booking(
@@ -10,7 +12,7 @@ public sealed record Booking(
     int Nights,
     decimal Total,
     string Currency,
-    string Status);
+    BookingStatus Status);
 
 public sealed record ConfirmBooking(
     Guid UserId,

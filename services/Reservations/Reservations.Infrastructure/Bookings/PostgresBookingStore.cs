@@ -52,7 +52,7 @@ public sealed class PostgresBookingStore(NpgsqlDataSource dataSource) : IBooking
             bookings.Add(new Booking(
                 reader.GetString(0), reader.GetString(1), reader.GetString(2),
                 reader.GetFieldValue<DateOnly>(3), reader.GetFieldValue<DateOnly>(4), reader.GetInt32(5),
-                reader.GetFieldValue<DateOnly>(4).DayNumber - reader.GetFieldValue<DateOnly>(3).DayNumber, reader.GetDecimal(6), reader.GetString(7), reader.GetString(8)));
+                reader.GetFieldValue<DateOnly>(4).DayNumber - reader.GetFieldValue<DateOnly>(3).DayNumber, reader.GetDecimal(6), reader.GetString(7), Enum.Parse<BookingStatus>(reader.GetString(8))));
         }
 
         return bookings;
@@ -134,7 +134,7 @@ public sealed class PostgresBookingStore(NpgsqlDataSource dataSource) : IBooking
             command.Parameters.Add(new NpgsqlParameter<int> { TypedValue = booking.Guests });
             command.Parameters.Add(new NpgsqlParameter<decimal> { TypedValue = booking.Total });
             command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = booking.Currency });
-            command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = BookingStatus.Confirmed });
+            command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = nameof(BookingStatus.Confirmed) });
             command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = booking.IdempotencyKey });
             var reference = (string)(await command.ExecuteScalarAsync(cancellationToken))!;
 
@@ -154,7 +154,7 @@ public sealed class PostgresBookingStore(NpgsqlDataSource dataSource) : IBooking
         {
             await using var command = Command("UPDATE bookings SET status = $2, cancelled_at = now() WHERE reference = $1");
             command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = reference });
-            command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = BookingStatus.Cancelled });
+            command.Parameters.Add(new NpgsqlParameter<string> { TypedValue = nameof(BookingStatus.Cancelled) });
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
 
