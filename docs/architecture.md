@@ -21,6 +21,17 @@ Reservations stores inventory and bookings in PostgreSQL and confirms a stay in 
 
 Group code by feature within each project. Controllers bind HTTP requests and delegate to Application services. Keep PostgreSQL access in Infrastructure and wire it into Application through its inventory interface. See [the project rules](../AGENTS.md) for the conventions that apply to new code.
 
+## Accounts and bookings data
+
+Schema scripts in `Reservations.Infrastructure/Database` run in file order. Numbered schema scripts apply to every database; `*-development-*` scripts are local fixtures only.
+
+| Table | Holds | Key rules |
+| --- | --- | --- |
+| `users` | Email, display name, role (`guest` or `staff`), and a PBKDF2 password hash | Email is unique and stored lowercase |
+| `bookings` | Reference, owner, room type, stay dates, guests, agreed total and currency, status, idempotency key and a hash of the request | Reference is unique (`HB-` plus a sequence). `(user_id, idempotency_key)` is unique, so concurrent retries resolve to one booking |
+
+Confirmation and cancellation lock `nightly_inventory` rows in date order and change `rooms_reserved` in the same transaction as the booking row, as described in the [inventory ownership decision](decisions/0001-reservations-own-inventory.md). Password hashing sits behind an Application interface and is implemented in Infrastructure, so Application never sees the hash format.
+
 ## Configuration
 
 ASP.NET Core loads `appsettings.json` and then the overlay selected by `ASPNETCORE_ENVIRONMENT`. Copy the shared `appsettings.example.json` and the matching Development, Staging, or Production example to their runtime names by removing `.example`. Keep the resulting files outside Git. For deployment, mount them read-only or provide their settings through environment variables. Published builds and container images exclude the runtime files.

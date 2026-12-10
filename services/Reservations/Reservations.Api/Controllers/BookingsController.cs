@@ -11,9 +11,9 @@ public sealed class BookingsController : PlannedController
     [HttpGet]
     public IActionResult ListMyBookings() => Pending();
 
-    [HttpGet("{bookingId}")]
-    public IActionResult GetBooking(string bookingId) => Pending();
+    [HttpGet("{reference}")]
+    public IActionResult GetBooking(string reference) => Pending();
 
-    [HttpPost("{bookingId}/cancel")]
-    public IActionResult CancelBooking(string bookingId) => Pending();
+    [HttpPost("{reference}/cancel")]
+    public IActionResult CancelBooking(string reference) => Pending();
 }
