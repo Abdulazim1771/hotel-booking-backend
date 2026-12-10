@@ -43,7 +43,7 @@ Initialize each deployed database with [the inventory schema](../services/Reserv
 ## Implementation order
 
 1. Availability search against seeded PostgreSQL inventory and generated OpenAPI is implemented.
-2. Add sign-in, pay-at-hotel bookings, cancellation, and staff arrivals and rates.
+2. Sign-in, pay-at-hotel bookings, cancellation, and staff arrivals and rates are implemented.
 3. Add RabbitMQ, the outbox relay, and the Notifications worker.
 4. Exercise failure recovery, observability, and load across one and two API replicas.
 5. Add simulated payments with expiring holds and late-approval handling.

@@ -80,8 +80,6 @@ A guest can cancel a confirmed booking until the start of check-in day in the ho
 
 ## Staff
 
-These routes return `501 Not Implemented` until their use case is added. The contract below is agreed with the frontend.
-
 Staff routes require the `staff` role; a guest session gets `403`.
 
 | Method | Route | Behavior |
@@ -92,4 +90,4 @@ Staff routes require the `staff` role; a guest session gets `403`.
 
 An arrival is `{ "reference", "guestName", "roomTypeId", "roomName", "guests", "checkIn", "checkOut" }`, ordered by guest name.
 
-A rate is `{ "roomTypeId", "name", "nightlyRate", "currency" }`. The listed rate is the one for today in the hotel's time zone. An update sets that rate on every inventory night from today to the end of the booking window. `nightlyRate` must be greater than 0 with at most two decimal places. Earlier nights and confirmed booking totals are not changed. Rates per date range are a later extension.
+A rate is `{ "roomTypeId", "name", "nightlyRate", "currency" }`, ordered by rate. The listed rate is the one on the room type's first inventory night from today in the hotel's time zone. An update sets that rate on every inventory night from today on. `nightlyRate` must be greater than 0 with at most two decimal places. Earlier nights and confirmed booking totals are not changed. Rates per date range are a later extension.
