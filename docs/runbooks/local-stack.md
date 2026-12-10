@@ -8,6 +8,20 @@
 4. If the response fails, check `docker compose ps` and `docker compose logs reservations`. An address-in-use error usually means another process owns port 5080. Stop the other process if it is yours, or change the published host port in Compose.
 5. Stop the local stack with `docker compose down`.
 
+## Development accounts
+
+The local database seeds these accounts. Their passwords are public sample values for local use only.
+
+| Email | Password | Role |
+| --- | --- | --- |
+| `guest@example.com` | `guest-password` | guest |
+| `sam@example.com` | `guest-password` | guest |
+| `staff@example.com` | `staff-password` | staff |
+
+## Apply new schema scripts
+
+PostgreSQL runs the scripts in `Reservations.Infrastructure/Database` only when it creates the data volume. To keep an existing volume, apply each newer script in file order, for example `docker compose exec postgres psql -U reservations -d reservations -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/003-accounts.sql`. To start over instead, run `docker compose down -v`, which deletes all local data.
+
 See the [README](../../README.md#run-locally) for running directly with the .NET SDK.
 
 If the local seed dates have aged out, run `docker compose exec postgres psql -U reservations -d reservations -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/002-development-inventory.sql`. This adds missing dates while preserving existing rows.

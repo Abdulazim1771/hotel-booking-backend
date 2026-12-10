@@ -31,7 +31,9 @@ dotnet run --no-launch-profile --project services/Reservations/Reservations.Api 
 
 Check [liveness](http://127.0.0.1:5080/health/live) or open the [generated OpenAPI document](http://127.0.0.1:5080/openapi/v1.json). See the [local runbook](docs/runbooks/local-stack.md) for troubleshooting.
 
-Run `dotnet test HotelBooking.sln` to check the availability rules.
+Run `dotnet test HotelBooking.sln` to check the business rules. API tests that need PostgreSQL are skipped unless `RESERVATIONS_TEST_POSTGRES` holds a connection string for a user that can create databases. Each test creates and drops its own database. For example, with the Compose database running: `RESERVATIONS_TEST_POSTGRES='Host=127.0.0.1;Port=5433;Database=reservations;Username=reservations;Password=<your .env password>'`.
+
+The local database seeds guest and staff accounts; see [the runbook](docs/runbooks/local-stack.md#development-accounts).
 
 ## Repository guide
 
