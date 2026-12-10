@@ -52,7 +52,7 @@ public sealed class PostgresBookingStore(NpgsqlDataSource dataSource) : IBooking
             bookings.Add(new Booking(
                 reader.GetString(0), reader.GetString(1), reader.GetString(2),
                 reader.GetFieldValue<DateOnly>(3), reader.GetFieldValue<DateOnly>(4), reader.GetInt32(5),
-                reader.GetDecimal(6), reader.GetString(7), reader.GetString(8)));
+                reader.GetFieldValue<DateOnly>(4).DayNumber - reader.GetFieldValue<DateOnly>(3).DayNumber, reader.GetDecimal(6), reader.GetString(7), reader.GetString(8)));
         }
 
         return bookings;
@@ -139,7 +139,7 @@ public sealed class PostgresBookingStore(NpgsqlDataSource dataSource) : IBooking
             var reference = (string)(await command.ExecuteScalarAsync(cancellationToken))!;
 
             return new Booking(reference, booking.RoomType.Id, booking.RoomType.Name, booking.Stay.CheckIn,
-                booking.Stay.CheckOut, booking.Guests, booking.Total, booking.Currency, BookingStatus.Confirmed);
+                booking.Stay.CheckOut, booking.Guests, booking.Stay.Nights, booking.Total, booking.Currency, BookingStatus.Confirmed);
         }
 
         public async Task<Booking?> LockGuestBookingAsync(Guid userId, string reference, CancellationToken cancellationToken)

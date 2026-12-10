@@ -28,9 +28,12 @@ public sealed class StaffController(StaffService staff) : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateRateAsync(string roomTypeId, UpdateRateRequest request, CancellationToken cancellationToken) =>
-        await staff.UpdateRateAsync(roomTypeId, request.NightlyRate!.Value, cancellationToken) is { } rate
+        await staff.UpdateRateAsync(roomTypeId, request.NightlyRate, cancellationToken) is { } rate
             ? Ok(rate)
             : Problem(statusCode: StatusCodes.Status404NotFound, title: "Room type not found.");
 }
 
-public sealed record UpdateRateRequest([Required] decimal? NightlyRate);
+public sealed record UpdateRateRequest
+{
+    public required decimal NightlyRate { get; init; }
+}

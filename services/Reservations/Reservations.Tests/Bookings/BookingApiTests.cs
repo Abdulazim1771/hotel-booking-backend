@@ -133,6 +133,13 @@ public sealed class BookingApiTests : IAsyncLifetime
         await AssertFieldError(await Confirm(guest, "c", Stay(2, 2, total: 0m)), "checkOut");
         await AssertFieldError(await Confirm(guest, "d", Stay(-1, 2, total: 300m)), "checkIn");
         await AssertFieldError(await Confirm(guest, new string('k', 101), Stay(1, 2, total: 100m)), "Idempotency-Key");
+
+        var missingGuests = new HttpRequestMessage(HttpMethod.Post, "/api/bookings")
+        {
+            Content = JsonContent.Create(new { roomTypeId = "deluxe", checkIn = Today.AddDays(1), checkOut = Today.AddDays(2), expectedTotal = 100m })
+        };
+        missingGuests.Headers.Add("Idempotency-Key", "e");
+        Assert.Equal(HttpStatusCode.BadRequest, (await guest.SendAsync(missingGuests)).StatusCode);
     }
 
     [PostgresFact]
