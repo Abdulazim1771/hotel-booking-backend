@@ -23,12 +23,13 @@ public sealed class BookingsController(BookingService bookings) : ControllerBase
         CancellationToken cancellationToken)
     {
         var booking = await bookings.ConfirmAsync(new ConfirmBooking(
-            User.UserId(), idempotencyKey, request.RoomTypeId, request.CheckIn!.Value, request.CheckOut!.Value,
-            request.Guests!.Value, request.ExpectedTotal!.Value), cancellationToken);
+            User.UserId(), idempotencyKey, request.RoomTypeId, request.CheckIn, request.CheckOut,
+            request.Guests, request.ExpectedTotal), cancellationToken);
         return Created($"/api/bookings/{Uri.EscapeDataString(booking.Reference)}", booking);
     }
 
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<Booking>>(StatusCodes.Status200OK)]
     public Task<IReadOnlyList<Booking>> ListAsync(CancellationToken cancellationToken) =>
         bookings.ListAsync(User.UserId(), cancellationToken);
 
@@ -49,9 +50,13 @@ public sealed class BookingsController(BookingService bookings) : ControllerBase
         Problem(statusCode: StatusCodes.Status404NotFound, title: "Booking not found.");
 }
 
-public sealed record ConfirmBookingRequest(
-    [Required, StringLength(50)] string RoomTypeId,
-    [Required] DateOnly? CheckIn,
-    [Required] DateOnly? CheckOut,
-    [Required] int? Guests,
-    [Required] decimal? ExpectedTotal);
+public sealed record ConfirmBookingRequest
+{
+    [StringLength(50, MinimumLength = 1)]
+    public required string RoomTypeId { get; init; }
+
+    public required DateOnly CheckIn { get; init; }
+    public required DateOnly CheckOut { get; init; }
+    public required int Guests { get; init; }
+    public required decimal ExpectedTotal { get; init; }
+}
