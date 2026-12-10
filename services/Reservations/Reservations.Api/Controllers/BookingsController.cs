@@ -29,6 +29,7 @@ public sealed class BookingsController(BookingService bookings) : ControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<Booking>>(StatusCodes.Status200OK)]
     public Task<IReadOnlyList<Booking>> ListAsync(CancellationToken cancellationToken) =>
         bookings.ListAsync(User.UserId(), cancellationToken);
 
