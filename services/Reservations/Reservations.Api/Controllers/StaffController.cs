@@ -20,6 +20,7 @@ public sealed class StaffController(StaffService staff) : ControllerBase
         staff.ListArrivalsAsync(date!.Value, cancellationToken);
 
     [HttpGet("rates")]
+    [ProducesResponseType<IReadOnlyList<RoomRate>>(StatusCodes.Status200OK)]
     public Task<IReadOnlyList<RoomRate>> ListRatesAsync(CancellationToken cancellationToken) =>
         staff.ListRatesAsync(cancellationToken);
 
