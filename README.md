@@ -1,6 +1,6 @@
 # Hotel Booking Backend
 
-The .NET 10 backend for a single-hotel booking system. Reservations exposes availability search against PostgreSQL and has controller methods reserved for sign-in, bookings, and staff workflows.
+The .NET 10 backend for a single-hotel booking system. Reservations serves availability search, email and password sign-in, pay-at-hotel bookings and cancellation, and staff arrivals and rates, all backed by PostgreSQL. See the [API guide](docs/api-behavior.md).
 
 ## Run locally
 

@@ -1,7 +1,8 @@
 namespace Reservations.Domain.Bookings;
 
-public static class BookingStatus
+/// <summary>Stored and sent by name, such as "Confirmed".</summary>
+public enum BookingStatus
 {
-    public const string Confirmed = "Confirmed";
-    public const string Cancelled = "Cancelled";
+    Confirmed,
+    Cancelled
 }
